@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String               @id @default(uuid())
+  email              String               @unique
+  password           String
+  credits            Int                  @default(0)
+  apiKeys            ApiKeys[]
+  onRampTransactions OnRampTransactions[]
+  conversations      Conversations[]
+}
+
+model ApiKeys {
+  id              Int             @id @default(autoincrement())
+  userId          String
+  name            String          @unique
+  apiKey          String          @unique
+  disabled        Boolean         @default(false)
+  deleted         Boolean         @default(false)
+  lastUsed        DateTime        @default(now())
+  creditsConsumed Int             @default(0)
+  user            User            @relation(fields: [userId], references: [id])
+  conversations   Conversations[]
+}
+
+model Company {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique
+  website String  @unique
+  models  Model[]
+}
+
+model Provider {
+  id                    Int                    @id @default(autoincrement())
+  name                  String                 @unique
+  website               String                 @unique
+  modelProviderMappings ModelProviderMapping[]
+}
+
+model Model {
+  id                    Int                    @id @default(autoincrement())
+  company_id            Int
+  name                  String                 @unique
+  slug                  String
+  company               Company                @relation(references: [id], fields: [company_id])
+  modelProviderMappings ModelProviderMapping[]
+}
+
+model ModelProviderMapping {
+  id              Int             @id @default(autoincrement())
+  provider_id     Int
+  model_id        Int
+  provider        Provider        @relation(fields: [provider_id], references: [id])
+  model           Model           @relation(fields: [model_id], references: [id])
+  inputTokenCost  Int
+  outputTokenCost Int
+  conversations   Conversations[]
+
+  @@unique([provider_id, model_id])
+}
+
+model OnRampTransactions {
+  id      Int               @id @default(autoincrement())
+  user_id String
+  amount  Int
+  status  TransactionStatus
+  user    User              @relation(references: [id], fields: [user_id])
+}
+
+model Conversations {
+  id                     Int    @id @default(autoincrement())
+  user_id                String
+  api_key                Int
+  model_provider_mapping Int
+  inputTokenCount        Int
+  outputTokenCount       Int
+
+  user                 User                 @relation(fields: [user_id], references: [id])
+  apiKey               ApiKeys              @relation(fields: [api_key], references: [id])
+  modelProviderMapping ModelProviderMapping @relation(fields: [model_provider_mapping], references: [id])
+}
+
+enum TransactionStatus {
+  Processing
+  Success
+  Error
+}
