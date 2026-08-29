@@ -14,7 +14,7 @@ export const api = new Elysia({ prefix: "apiKeys" })
     const decoded = await jwt.verify(auth.value as string);
     // console.log(decoded);
 
-    if (!decoded || !decoded.id) {
+    if (!decoded || typeof decoded.id !== "string") {
       return status(401);
     }
 
