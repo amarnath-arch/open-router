@@ -1,10 +1,5 @@
 // Service handles business logic, decoupled from Elysia controller
-import { status } from "elysia";
-
 import prisma from "db";
-import jwt from "jsonwebtoken";
-import bcrypt from "bcrypt";
-import { UserScalarFieldEnum } from "db/generated/prisma/internal/prismaNamespace";
 
 // If a class doesn't need to store a property,
 // you can use an `abstract class` to avoid class allocation
